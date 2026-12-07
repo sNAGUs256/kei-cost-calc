@@ -13,10 +13,18 @@ window.SITE_CONFIG = {
 
   ga4MeasurementId: 'G-TH1TK447CX',
 
+  // A8.net のタグはそのまま貼る（<a> と計測用の 1×1 画像を消さない）
   affiliate: {
-    // 結果の下に出す枠
-    result: '',
-    // 重課のお知らせの中に出す枠（買取査定など）
-    surcharge: '',
+    // 結果の下に出す枠：カーネクスト 320×50 バナー（MOTA が承認されたら差し替え）
+    result: `
+<a href="https://px.a8.net/svt/ejp?a8mat=4BILSK+D73XIQ+32YG+HWI5T" rel="nofollow">
+<img border="0" width="320" height="50" alt="カーネクスト 中古車買取" src="https://www27.a8.net/svt/bgt?aid=261208532798&wid=001&eno=01&mid=s00000014380003007000&mc=1"></a>
+<img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BILSK+D73XIQ+32YG+HWI5T" alt="">`,
+
+    // 重課のお知らせの中に出す枠：カーネクスト テキストリンク（素材ID 001）
+    surcharge: `
+<p class="aff-lead">古い車や距離の多い車にいくらの値段がつくか、無料の査定で確かめられます。</p>
+<a href="https://px.a8.net/svt/ejp?a8mat=4BILSK+D73XIQ+32YG+HV7V6" rel="nofollow">電話一本で無料査定・高価格買取【カーネクスト】</a>
+<img border="0" width="1" height="1" src="https://www15.a8.net/0.gif?a8mat=4BILSK+D73XIQ+32YG+HV7V6" alt="">`,
   },
 };

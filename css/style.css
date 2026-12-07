@@ -420,3 +420,19 @@ input:focus {
 .row > #firstMonth { flex: 1; }
 
 .article .note { font-size: 13px; color: var(--muted); }
+
+/* アフィリエイト枠の中身 */
+.affiliate-content { text-align: center; }
+.affiliate-content img[width="1"] { position: absolute; width: 1px; height: 1px; }
+.affiliate-content a img { max-width: 100%; height: auto; display: inline-block; }
+.aff-lead { font-size: 14px; margin: 0 0 8px; text-align: left; }
+.affiliate-content a:not(:has(img)) {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.4;
+}
