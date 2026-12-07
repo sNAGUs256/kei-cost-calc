@@ -35,7 +35,7 @@ node --test tests/
 
 ## 料金が改定されたら
 
-`data/rates.json` の数字・`source`・`effectiveFrom`・`asOfLabel` を書き換えてテストを実行する。
+`data/rates.json` の数字・`source`・`effectiveFrom`・`asOfLabel` を書き換え、`node tools/make-rates-js.js` で `data/rates.js`（ファイルを直接開いたとき用の予備）を作り直してからテストを実行する。
 次に確認するタイミングの目安：
 - 自動車重量税：エコカー減税の期限（2028年4月30日）
 - 自賠責保険：損害保険料率算出機構の基準料率の届出（例年1〜4月ごろ発表）

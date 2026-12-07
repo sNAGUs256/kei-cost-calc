@@ -115,7 +115,11 @@
       if (isRequired || String(v[name]) !== String(d[name])) p.set(SHORT[name], v[name]);
     });
     var qs = p.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    try {
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    } catch (e) {
+      // ファイルを直接開いたときなど、URLを書き換えられない環境では何もしない
+    }
   }
 
   // ---------- 表示 ----------
@@ -310,7 +314,6 @@
 
   function init(data) {
     rates = data;
-    fillSelects();
     var values = Object.assign(defaultsFromRates(), readUrl());
     Object.keys(values).forEach(function (k) { setField(k, values[k]); });
     renderSources();
@@ -341,14 +344,31 @@
     render();
   }
 
+  // 年・月の選択肢は料金データを待たずにすぐ入れる
+  fillSelects();
+
+  function showLoadError() {
+    document.getElementById('result-empty').querySelector('p').textContent =
+      '料金データを読み込めませんでした。ページを再読み込みしてください。';
+  }
+
+  // ファイルを直接開いた場合（file://）は fetch が使えないので、
+  // 同じ中身の data/rates.js を <script> で読み込む
+  function loadFallback() {
+    var s = document.createElement('script');
+    s.src = 'data/rates.js';
+    s.onload = function () {
+      if (window.KEI_RATES) init(window.KEI_RATES);
+      else showLoadError();
+    };
+    s.onerror = showLoadError;
+    document.head.appendChild(s);
+  }
+
   fetch('data/rates.json', { cache: 'no-cache' })
     .then(function (res) {
       if (!res.ok) throw new Error(res.status);
       return res.json();
     })
-    .then(init)
-    .catch(function () {
-      document.getElementById('result-empty').querySelector('p').textContent =
-        '料金データを読み込めませんでした。ページを再読み込みしてください。';
-    });
+    .then(init, loadFallback);
 })();

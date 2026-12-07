@@ -199,3 +199,10 @@ test('rates.json：税額・保険料の各ブロックに出典と適用開始�
     assert.match(b.effectiveFrom, /^\d{4}-\d{2}-\d{2}$/);
   }
 });
+
+test('data/rates.js が rates.json と同じ中身（直したら node tools/make-rates-js.js）', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'data', 'rates.js'), 'utf8');
+  const sandbox = { window: {} };
+  new Function('window', src)(sandbox.window);
+  assert.deepEqual(sandbox.window.KEI_RATES, rates);
+});
