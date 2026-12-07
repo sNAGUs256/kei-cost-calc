@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>軽自動車の維持費シミュレーター｜13年・18年超の重課や軽バン・軽トラも1分で計算</title>
+  <meta name="description" content="古い軽自動車や軽バン・軽トラの年間維持費を1分で計算。軽自動車税・重量税の13年／18年重課、自賠責、車検、ガソリン代、消耗品まで内訳つきで表示し、あと何年で重課になるかもわかります。無料・登録不要。">
+  <link rel="canonical" href="https://snagus256.github.io/kei-cost-calc/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="軽自動車 維持費シミュレーター">
+  <meta property="og:title" content="軽自動車の維持費シミュレーター｜重課・軽バン・軽トラ対応">
+  <meta property="og:description" content="古い軽・軽バン・軽トラの年間維持費を1分で計算。13年・18年の重課もわかる無料ツール。">
+  <meta property="og:url" content="https://snagus256.github.io/kei-cost-calc/">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#1f6f5c">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" data-site-name>軽自動車 維持費シミュレーター</a>
+  </header>
+
+  <main>
+    <!-- 1. タイトルと一言説明 -->
+    <section class="hero">
+      <h1>軽自動車の維持費を<br>たった1分で計算</h1>
+      <p>13年・18年を過ぎた軽、軽バン・軽トラにも対応。税金・車検・ガソリン代まで、1年あたりいくらかかるかがわかります。</p>
+    </section>
+
+    <!-- 2. 入力フォーム -->
+    <form id="calc-form" class="card" novalidate>
+      <h2 class="card-title">車の情報</h2>
+
+      <fieldset class="field">
+        <legend>用途区分 <span class="req">必須</span></legend>
+        <div class="segmented">
+          <label><input type="radio" name="usage" value="passenger" checked><span>自家用乗用</span></label>
+          <label><input type="radio" name="usage" value="cargo"><span>自家用貨物<small>軽バン・軽トラ</small></span></label>
+        </div>
+        <p class="hint">車検証の「用途」が「貨物」なら自家用貨物です。ナンバーの分類番号が「4」から始まる（例：480）車が該当します。</p>
+      </fieldset>
+
+      <div class="field">
+        <label for="firstYear">初度検査年月 <span class="req">必須</span></label>
+        <div class="row">
+          <select id="firstYear" name="firstYear" required aria-label="初度検査の年">
+            <option value="">年を選ぶ</option>
+          </select>
+          <select id="firstMonth" name="firstMonth" required aria-label="初度検査の月">
+            <option value="">月</option>
+          </select>
+        </div>
+        <p class="hint">車検証の「初度検査年月」欄に書いてあります。</p>
+      </div>
+
+      <div class="field">
+        <label for="annualKm">年間走行距離</label>
+        <div class="input-unit"><input id="annualKm" name="annualKm" type="number" inputmode="numeric" min="0" step="500"><span>km</span></div>
+      </div>
+
+      <div class="field">
+        <label for="fuelEconomy">燃費（実際の目安）</label>
+        <div class="input-unit"><input id="fuelEconomy" name="fuelEconomy" type="number" inputmode="decimal" min="1" step="0.5"><span>km/L</span></div>
+      </div>
+
+      <details class="advanced">
+        <summary>詳細設定（目安が入っています）</summary>
+
+        <fieldset class="field">
+          <legend>エコカー減税の適用</legend>
+          <div class="segmented three">
+            <label><input type="radio" name="eco" value="yes"><span>あり</span></label>
+            <label><input type="radio" name="eco" value="no"><span>なし</span></label>
+            <label><input type="radio" name="eco" value="unknown" checked><span>わからない</span></label>
+          </div>
+          <p class="hint">「わからない」は通常の税率で計算します。13年を過ぎた車はどれも同じです。</p>
+        </fieldset>
+
+        <div class="field">
+          <label for="gasPrice">ガソリン単価</label>
+          <div class="input-unit"><input id="gasPrice" name="gasPrice" type="number" inputmode="decimal" min="0" step="1"><span>円/L</span></div>
+        </div>
+
+        <div class="field">
+          <label for="parkingMonthly">駐車場代</label>
+          <div class="input-unit"><input id="parkingMonthly" name="parkingMonthly" type="number" inputmode="numeric" min="0" step="1000"><span>円/月</span></div>
+        </div>
+
+        <div class="field">
+          <label for="shakenService">車検の整備費（法定費用以外）</label>
+          <div class="input-unit"><input id="shakenService" name="shakenService" type="number" inputmode="numeric" min="0" step="1000"><span>円/回</span></div>
+          <p class="hint">点検整備・代行手数料・印紙代など。古い車は部品交換で増えがちです。</p>
+        </div>
+
+        <div class="field">
+          <label for="oilCost">オイル交換</label>
+          <div class="row">
+            <div class="input-unit"><input id="oilCost" name="oilCost" type="number" inputmode="numeric" min="0" step="500" aria-label="オイル交換1回の費用"><span>円/回</span></div>
+            <div class="input-unit"><input id="oilIntervalKm" name="oilIntervalKm" type="number" inputmode="numeric" min="0" step="500" aria-label="オイル交換の間隔"><span>kmごと</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="tireCost">タイヤ交換（4本）</label>
+          <div class="row">
+            <div class="input-unit"><input id="tireCost" name="tireCost" type="number" inputmode="numeric" min="0" step="1000" aria-label="タイヤ4本の費用"><span>円/4本</span></div>
+            <div class="input-unit"><input id="tireIntervalKm" name="tireIntervalKm" type="number" inputmode="numeric" min="0" step="1000" aria-label="タイヤ交換の間隔"><span>kmごと</span></div>
+          </div>
+        </div>
+
+        <button type="button" id="reset-defaults" class="link-button">目安値に戻す</button>
+      </details>
+    </form>
+
+    <!-- 3. 結果 -->
+    <section id="result" class="card result" aria-live="polite">
+      <div id="result-empty" class="result-empty">
+        <p>初度検査年月を選ぶと、ここに年間の維持費が出ます。</p>
+      </div>
+
+      <div id="result-body" hidden>
+        <h2 class="card-title">1年あたりの維持費（目安）</h2>
+        <div class="totals">
+          <div class="total-main"><span id="total-year">-</span><small>円/年</small></div>
+          <div class="total-sub">月あたり <strong id="total-month">-</strong> 円</div>
+        </div>
+        <p id="car-summary" class="car-summary"></p>
+
+        <div id="chart" class="chart" role="img" aria-label="内訳のグラフ"></div>
+
+        <table class="breakdown">
+          <thead><tr><th>項目</th><th>年あたり</th></tr></thead>
+          <tbody id="breakdown-body"></tbody>
+          <tfoot><tr><th>合計</th><td id="breakdown-total"></td></tr></tfoot>
+        </table>
+
+        <p id="next-surcharge" class="next-surcharge"></p>
+
+        <div class="share">
+          <button type="button" id="copy-url" class="button-secondary">この結果のURLをコピー</button>
+          <span id="copy-msg" class="copy-msg" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 重課のお知らせ -->
+    <section id="surcharge-notice" class="card notice" hidden>
+      <h2 class="card-title">重課のお知らせ</h2>
+      <div id="notice-body"></div>
+      <!-- 5. アフィリエイト枠（重課のお知らせの中） -->
+      <aside class="affiliate" data-affiliate-slot="surcharge" hidden>
+        <span class="pr-label">PR</span>
+        <div class="affiliate-content"></div>
+      </aside>
+    </section>
+
+    <!-- 5. アフィリエイト枠（結果の下） -->
+    <aside class="affiliate card" data-affiliate-slot="result" hidden>
+      <span class="pr-label">PR</span>
+      <div class="affiliate-content"></div>
+    </aside>
+
+    <!-- 6. 解説文 -->
+    <article class="article">
+      <h2>軽自動車の「重課」とは？13年・18年で何が変わるか</h2>
+      <p>古い車ほど環境への負担が大きいという考え方から、軽自動車は年数がたつと税金が上がります。これを「重課（じゅうか）」と呼びます。上がるのは次の2つです。</p>
+      <h3>軽自動車税（毎年5月ごろに払う税金）</h3>
+      <p>最初の検査（車検証の「初度検査年月」）から13年を過ぎた次の年度から、税額が約2割上がります。自家用の乗用なら年10,800円（2015年3月までの車は7,200円）が<strong>12,900円</strong>に、軽バン・軽トラなどの自家用貨物なら5,000円（同4,000円）が<strong>6,000円</strong>になります。</p>
+      <p>たとえば令和8年度（2026年度）は、初度検査が2013年3月以前の車が重課です。年度は4月から3月までなので、同じ年でも3月までに初度検査を受けた車は1年早く重課になります。</p>
+      <p>なお、ハイブリッド車（電力を使う「ガソリン・電力併用」の車）や電気自動車などは重課の対象外です。このツールでは重課ありとして計算するので、該当する方は結果より少し安くなります。</p>
+      <h3>自動車重量税（車検のときに払う税金）</h3>
+      <p>軽自動車の重量税は2年分で6,600円ですが、初度検査の年から13年を過ぎた年の11月以降の車検では<strong>8,200円</strong>、18年を過ぎると<strong>8,800円</strong>になります。軽自動車は「月」は関係なく「年」だけで判定されるのが普通車と違うところです。たとえば2012年に初度検査を受けた車は、何月であっても2025年11月以降の車検から13年経過の税額になります。</p>
+
+      <h2>軽バン・軽トラ（貨物）と乗用の違い</h2>
+      <p>同じ黄色ナンバーの軽自動車でも、分類番号が「4」から始まる自家用貨物（いわゆる4ナンバー）は、「5」から始まる乗用と維持費の中身が違います。</p>
+      <ul>
+        <li><strong>軽自動車税が安い</strong>：乗用10,800円に対し貨物は5,000円。重課後も乗用12,900円に対し貨物は6,000円です。</li>
+        <li><strong>車検は新車から2年ごと</strong>：乗用は新車の初回だけ3年ですが、貨物は最初から2年ごとです。2回目以降はどちらも2年です。</li>
+        <li><strong>重量税・自賠責は同じ</strong>：軽自動車の重量税と自賠責保険料は、乗用と貨物で同じ金額です。</li>
+        <li><strong>燃費は悪くなりがち</strong>：箱型で重く、荷物を積む前提のギア比なので、同じ年式の軽乗用車より燃費が落ちる傾向があります。ガソリン代の差が税金の差を上回ることもあります。</li>
+      </ul>
+
+      <h2>例：20年たった軽バン（エブリイ DA64V）の維持費</h2>
+      <p>運営者が乗っている2006年式のスズキ エブリイバン（DA64V・自家用貨物）を例に、このツールで計算してみます。条件は年間8,000km、燃費14km/L、ガソリン170円/L、車検の整備費6万円、駐車場なし、オイル交換3,500円（5,000kmごと）、タイヤ4本36,000円（3万kmごと）です。</p>
+      <table class="example">
+        <tbody>
+          <tr><th>軽自動車税（貨物・重課）</th><td>6,000円</td></tr>
+          <tr><th>重量税（18年経過 8,800円÷2年）</th><td>4,400円</td></tr>
+          <tr><th>自賠責（24か月 18,660円÷2年）</th><td>9,330円</td></tr>
+          <tr><th>車検の整備費（6万円÷2年）</th><td>30,000円</td></tr>
+          <tr><th>ガソリン代</th><td>97,143円</td></tr>
+          <tr><th>オイル交換</th><td>5,600円</td></tr>
+          <tr><th>タイヤ交換</th><td>9,600円</td></tr>
+          <tr class="sum"><th>合計（1年あたり）</th><td>162,073円（月13,506円）</td></tr>
+        </tbody>
+      </table>
+      <p>税金と保険は合わせて年2万円ほどで、重課を含めても思ったほど高くありません。重課で増えているのは、新車のころと比べて年3,100円（軽自動車税が4,000円→6,000円で年2,000円、重量税が6,600円→8,800円で1年あたり1,100円）です。一方で、いちばん大きいのはガソリン代、次が車検の整備費です。古い車は車検のたびに部品交換が増えやすいので、乗り続けるかどうかは「税金」より「整備費と燃費」で考えるのが現実的です。</p>
+      <p>同じ条件で乗用の軽にすると軽自動車税が12,900円になり、年6,900円ほど高くなります。</p>
+
+      <h2>計算のしかた</h2>
+      <ul>
+        <li>車検のように数年に1回かかる費用は、車検の間隔（年数）で割って1年あたりにしています。新車から3年未満の乗用車は3年、それ以外は2年で割ります。</li>
+        <li>重量税と自賠責は、次の車検のときの金額で計算しています。自賠責は24か月（新車の初回は36か月）、離島・沖縄県を除く地域の保険料です。</li>
+        <li>ガソリン代は「年間走行距離÷燃費×ガソリン単価」、オイルとタイヤは「年間走行距離÷交換間隔×1回の費用」です。</li>
+        <li>任意保険、洗車、修理代（車検以外）、高速代などは含めていません。</li>
+      </ul>
+    </article>
+
+    <!-- 7. 注意書き -->
+    <section class="caution">
+      <p><strong id="rates-asof">2026年12月</strong>時点の税額・保険料で計算しています。結果は目安です。実際の金額は車の状態、お住まいの地域、整備工場などで変わります。詳しくは<a href="disclaimer.html">免責事項</a>をご覧ください。</p>
+      <details>
+        <summary>計算に使っている料金の出典</summary>
+        <ul id="sources-list" class="sources"></ul>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav>
+      <a href="privacy.html">プライバシーポリシー</a>
+      <a href="disclaimer.html">免責事項</a>
+      <a href="about.html">運営者情報・お問い合わせ</a>
+    </nav>
+    <p>&copy; <span id="footer-year">2026</span> <span data-site-name>軽自動車 維持費シミュレーター</span></p>
+  </footer>
+
+  <script src="js/calc.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

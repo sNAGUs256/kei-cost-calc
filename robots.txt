@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://snagus256.github.io/kei-cost-calc/sitemap.xml
