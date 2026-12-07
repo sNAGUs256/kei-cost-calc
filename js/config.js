@@ -8,8 +8,8 @@
  */
 window.SITE_CONFIG = {
   siteName: '軽自動車 維持費シミュレーター',
-  operatorName: 'なぐ',
-  contactFormUrl: '',
+  operatorName: 'sNAGUs',
+  contactFormUrl: 'https://forms.gle/eQ9bb9xPBNzC1Bim9',
 
   ga4MeasurementId: '',
 
