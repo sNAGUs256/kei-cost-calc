@@ -11,7 +11,7 @@ window.SITE_CONFIG = {
   operatorName: 'sNAGUs',
   contactFormUrl: 'https://forms.gle/eQ9bb9xPBNzC1Bim9',
 
-  ga4MeasurementId: '',
+  ga4MeasurementId: 'G-TH1TK447CX',
 
   affiliate: {
     // 結果の下に出す枠
