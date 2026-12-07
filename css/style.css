@@ -418,3 +418,5 @@ input:focus {
 /* 初度検査年月：年の欄を広めに */
 .row > #firstYear { flex: 2; }
 .row > #firstMonth { flex: 1; }
+
+.article .note { font-size: 13px; color: var(--muted); }
