@@ -435,3 +435,37 @@ input:focus {
   text-decoration: none;
   line-height: 1.4;
 }
+
+/* ---------- 記事ページ ---------- */
+
+.article-page { margin-top: 16px; }
+.article-page h1 {
+  font-size: 23px;
+  line-height: 1.45;
+  margin: 8px 0 12px;
+}
+.breadcrumb { font-size: 12px; color: var(--muted); margin: 0; }
+.lead { font-size: 16px; }
+.summary-box {
+  background: var(--green-light);
+  border-radius: var(--radius);
+  padding: 14px 16px 6px;
+  margin: 16px 0 8px;
+}
+.summary-title { font-weight: 700; margin: 0 0 4px !important; color: var(--green-dark); }
+.summary-box ul { margin: 0; }
+.example .sub th,
+.example .sub td { background: var(--bg); font-weight: 700; }
+.cta { text-align: center; margin: 18px 0 !important; }
+.button-primary {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.4;
+}
+.article-page .caution { font-size: 13px; color: var(--muted); margin-top: 28px; }
+.article .affiliate { margin: 8px 0 24px; }

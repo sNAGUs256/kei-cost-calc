@@ -33,6 +33,14 @@
         el.textContent = 'お問い合わせフォーム（準備中）';
       }
     });
+    // 記事ページの広告枠：config.js の affiliate から中身を入れる（空なら出さない）
+    document.querySelectorAll('[data-affiliate-static]').forEach(function (el) {
+      var html = (cfg.affiliate || {})[el.getAttribute('data-affiliate-static')] || '';
+      if (!html) return;
+      el.querySelector('.affiliate-content').innerHTML = html;
+      el.hidden = false;
+    });
+
     var y = document.getElementById('footer-year');
     if (y) y.textContent = new Date().getFullYear();
   });
