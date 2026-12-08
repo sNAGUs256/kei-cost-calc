@@ -5,7 +5,7 @@ window.KEI_RATES = {
 
   "keiTax": {
     "description": "軽自動車税（種別割）・四輪以上・自家用の年税額（円）。四輪以上の税率区分は令和8年度も変更なし。",
-    "source": "https://www.city.hiroshima.lg.jp/soshiki/26/2213.html",
+    "source": "https://www.city.hiroshima.lg.jp/living/zei/1006010/1025590/1019128.html",
     "sourceNote": "広島市「令和8年度の軽自動車税の税率」（2026年5月1日更新）で確認。税率は地方税法の標準税率で全国共通。",
     "effectiveFrom": "2016-04-01",
     "passenger": { "old": 7200, "new": 10800, "surcharge": 12900 },
