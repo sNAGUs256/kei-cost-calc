@@ -6,8 +6,9 @@
   'use strict';
   var cfg = window.SITE_CONFIG || {};
 
-  // GA4：測定IDが入っているときだけ読み込む
-  if (cfg.ga4MeasurementId) {
+  // GA4：測定IDが入っているときだけ読み込む。手元の確認（localhost・ファイル直開き）では読み込まない
+  var isLocal = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if (cfg.ga4MeasurementId && !isLocal) {
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(cfg.ga4MeasurementId);
@@ -17,6 +18,30 @@
     window.gtag('js', new Date());
     window.gtag('config', cfg.ga4MeasurementId);
   }
+
+  // GA4 にイベントを送る（GA4 が無効なら何もしない）。app.js からも使う。
+  window.siteTrack = function (name, params) {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', name, params || {});
+    }
+  };
+
+  // 広告のクリックと、記事からシミュレーターへのボタンのクリックを記録する
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var ad = a.closest('.affiliate');
+    if (ad) {
+      window.siteTrack('affiliate_click', {
+        ad_slot: ad.getAttribute('data-affiliate-slot') || ad.getAttribute('data-affiliate-static') || '',
+        ad_type: a.querySelector('img') ? 'banner' : 'text'
+      });
+      return;
+    }
+    if (a.classList.contains('button-primary')) {
+      window.siteTrack('cta_click', { link_text: a.textContent.trim().slice(0, 40), link_url: a.getAttribute('href') });
+    }
+  }, true);
 
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-site-name]').forEach(function (el) {

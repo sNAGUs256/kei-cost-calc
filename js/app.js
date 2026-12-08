@@ -124,6 +124,23 @@
 
   // ---------- 表示 ----------
 
+  // 計算の記録：ページを開いてから最初に結果が出たときに1回だけ GA4 に送る。
+  // 入力欄を触ったとき、または条件付きのURL（記事のボタンなど）で開いたときだけ数える。
+  var calcTracked = false;
+  var interacted = false;
+  var openedWithInput = false;
+
+  function trackCalculation(v, r) {
+    if (calcTracked || !(interacted || openedWithInput) || !window.siteTrack) return;
+    calcTracked = true;
+    window.siteTrack('calculate', {
+      usage: v.usage,
+      age_years: r.age.years,
+      kei_tax_category: r.keiTaxCategory,
+      opened_from: interacted ? 'input' : 'url'
+    });
+  }
+
   function render() {
     var v = readForm();
     writeUrl(v);
@@ -157,6 +174,7 @@
     renderNextSurcharge(r);
     renderNotice(r);
     toggleAffiliate('result', true);
+    trackCalculation(v, r);
   }
 
   var CATEGORY_LABEL = { old: '旧税率', new: '新税率', surcharge: '重課' };
@@ -314,12 +332,14 @@
 
   function init(data) {
     rates = data;
-    var values = Object.assign(defaultsFromRates(), readUrl());
+    var fromUrl = readUrl();
+    openedWithInput = !!(fromUrl.firstYear && fromUrl.firstMonth);
+    var values = Object.assign(defaultsFromRates(), fromUrl);
     Object.keys(values).forEach(function (k) { setField(k, values[k]); });
     renderSources();
 
-    form.addEventListener('input', render);
-    form.addEventListener('change', render);
+    form.addEventListener('input', function () { interacted = true; render(); });
+    form.addEventListener('change', function () { interacted = true; render(); });
     form.addEventListener('submit', function (e) { e.preventDefault(); });
 
     document.getElementById('reset-defaults').addEventListener('click', function () {
@@ -332,6 +352,7 @@
     document.getElementById('copy-url').addEventListener('click', function () {
       var msg = document.getElementById('copy-msg');
       var url = location.href;
+      if (window.siteTrack) window.siteTrack('copy_url', {});
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(function () { msg.textContent = 'コピーしました'; },
           function () { msg.textContent = url; });
