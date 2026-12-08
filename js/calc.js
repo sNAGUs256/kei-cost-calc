@@ -279,8 +279,113 @@
     };
   }
 
+  // ---------- 中古車の比較：買ってから手放すまでの総額 ----------
+
+  /**
+   * 買った月から years 年乗って手放すまでにかかるお金の合計。
+   *
+   * input: usage, firstYear, firstMonth, eco, price（円）, years（1〜10）,
+   *        nextShaken（'auto' | 'with2y' | 'now'）, resale（円）, repairPerYear（円）,
+   *        annualKm, fuelEconomy, gasPrice, shakenService, oil*, tire*, parkingMonthly
+   *
+   * 軽自動車税：保有中に来る4月1日ごとに1年分（買った月が4月なら前の持ち主の負担とみなす）。
+   * 車検：nextShaken が 'auto' なら初度検査から計算した次の車検、'with2y' は買ってから2年後、
+   *       'now' は買ったときに受ける。以後2年ごと。手放す月より前に来る車検だけ数える。
+   */
+  function ownershipCost(input, rates, date) {
+    const start = dateToYm(date || new Date());
+    const errors = validate(input, start);
+    if (errors.length) return { ok: false, errors: errors };
+
+    const d = rates.defaults;
+    const usage = input.usage;
+    const first = { y: Number(input.firstYear), m: Number(input.firstMonth) };
+    const eco = input.eco || 'unknown';
+    const years = Math.min(10, Math.max(1, Math.round(num(input.years, 5)) || 1));
+    const months = years * 12;
+    const startIdx = monthIndex(start);
+
+    // 軽自動車税
+    let keiTax = 0;
+    const keiByYear = [];
+    for (let t = 1; t < months; t++) {
+      const ym = fromIndex(startIdx + t);
+      if (ym.m !== 4) continue;
+      const fy = ym.y;
+      const amount = keiTaxAmount(usage, first, fy, rates);
+      keiTax += amount;
+      keiByYear.push({ fiscalYear: fy, amount: amount, category: keiTaxCategory(first, fy, rates) });
+    }
+
+    // 車検
+    let offset;
+    if (input.nextShaken === 'with2y') offset = 24;
+    else if (input.nextShaken === 'now') offset = 0;
+    else offset = monthIndex(nextInspection(usage, first, start)) - startIdx;
+    const servicePer = num(input.shakenService, d.shakenService.value);
+    const inspections = [];
+    for (let t = offset; t < months; t += 24) {
+      const ym = fromIndex(startIdx + t);
+      inspections.push({
+        ym: ym,
+        weightTax: weightTaxPerInspection(first, ym, 2, eco, rates),
+        weightCategory: weightTaxCategory(first, ym, rates),
+        jibaiseki: rates.jibaiseki.months24,
+        service: servicePer,
+      });
+    }
+    const sum = function (list, key) { return list.reduce(function (s, x) { return s + x[key]; }, 0); };
+    const weightTax = sum(inspections, 'weightTax');
+    const jibaiseki = sum(inspections, 'jibaiseki');
+    const shakenService = sum(inspections, 'service');
+
+    // 走る費用（毎年同じ）
+    const km = num(input.annualKm, d.annualKm.value);
+    const fuel = fuelCost(km, num(input.fuelEconomy, d.fuelEconomy.value), num(input.gasPrice, d.gasolinePrice.value)) * years;
+    const oil = perKm(km, num(input.oilIntervalKm, d.oilIntervalKm.value), num(input.oilCost, d.oilCost.value)) * years;
+    const tire = perKm(km, num(input.tireIntervalKm, d.tireIntervalKm.value), num(input.tireCost, d.tireCost.value)) * years;
+    const parking = num(input.parkingMonthly, d.parkingMonthly.value) * 12 * years;
+    const repair = num(input.repairPerYear, 0) * years;
+
+    const items = {
+      price: num(input.price, 0),
+      keiTax: keiTax,
+      weightTax: weightTax,
+      jibaiseki: jibaiseki,
+      shakenService: shakenService,
+      fuel: fuel,
+      oilTire: oil + tire,
+      parking: parking,
+      repair: repair,
+      resale: -num(input.resale, 0),
+    };
+    Object.keys(items).forEach(function (k) { items[k] = Math.round(items[k]); });
+    const total = Object.keys(items).reduce(function (s, k) { return s + items[k]; }, 0);
+    const end = fromIndex(startIdx + months);
+
+    return {
+      ok: true,
+      start: start,
+      end: end,
+      years: years,
+      ageAtStart: splitMonths(startIdx - monthIndex(first)),
+      ageAtEnd: splitMonths(startIdx + months - monthIndex(first)),
+      keiByYear: keiByYear,
+      inspections: inspections,
+      items: items,
+      total: total,
+      perYear: Math.round(total / years),
+      perMonth: Math.round(total / months),
+      surchargeEvents: surchargeEvents({ usage: usage, eco: eco }, first, start, rates).map(function (e) {
+        e.duringOwnership = !e.already && e.monthsUntil < months;
+        return e;
+      }),
+    };
+  }
+
   const KeiCalc = {
     calculate: calculate,
+    ownershipCost: ownershipCost,
     // テスト用に中身も公開
     monthIndex: monthIndex,
     addMonths: addMonths,

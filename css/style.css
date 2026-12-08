@@ -469,3 +469,25 @@ input:focus {
 }
 .article-page .caution { font-size: 13px; color: var(--muted); margin-top: 28px; }
 .article .affiliate { margin: 8px 0 24px; }
+
+/* ---------- 中古の軽 2台比較（compare.html） ---------- */
+.compare-grid { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+@media (min-width: 600px) {
+  .compare-grid { grid-template-columns: 1fr 1fr; }
+  .compare-grid .card { padding-left: 14px; padding-right: 14px; }
+}
+.car-card .card-title { color: var(--green-dark); }
+.verdict { font-size: 17px; text-align: center; margin: 4px 0 14px; }
+.verdict strong { color: var(--green-dark); }
+.compare-bars { margin: 0 0 14px; }
+.compare-bar { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
+.compare-bar-name { flex: none; width: 2.6em; font-weight: 700; }
+.compare-bar-track { flex: 1; height: 14px; background: var(--green-light); border-radius: 7px; overflow: hidden; }
+.compare-bar-fill { display: block; height: 100%; background: var(--green); border-radius: 7px; }
+.compare-bar-value { flex: none; width: 5.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.compare-table th { width: 40%; }
+.compare-notes { font-size: 13px; color: var(--muted); }
+.compare-notes-title { font-weight: 700; color: var(--text); margin: 10px 0 2px; }
+.compare-notes ul { margin: 0; padding-left: 1.2em; }
+.car-card .row select:first-child { flex: 3; }
+.car-card .row select:last-child { flex: 2; }

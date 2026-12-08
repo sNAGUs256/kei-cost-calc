@@ -206,3 +206,47 @@ test('data/rates.js が rates.json と同じ中身（直したら node tools/mak
   new Function('window', src)(sandbox.window);
   assert.deepEqual(sandbox.window.KEI_RATES, rates);
 });
+
+// ---------- 中古車の比較（保有期間の総額） ----------
+
+test('保有総額：2012年4月の乗用を2026年12月に買って5年（車検は自動）', () => {
+  const r = C.ownershipCost(input({ firstYear: 2012, firstMonth: 4, price: 250000, years: 5, nextShaken: 'auto' }), rates, day(2026, 12));
+  assert.equal(r.ok, true);
+  // 4月1日は2027〜2031年の5回、どれも重課
+  assert.equal(r.keiByYear.length, 5);
+  assert.equal(r.items.keiTax, 12900 * 5);
+  // 車検は2027年4月・2029年4月・2031年4月。2031年は18年経過（2030年11月から）
+  assert.deepEqual(r.inspections.map((i) => i.ym), [ym(2027, 4), ym(2029, 4), ym(2031, 4)]);
+  assert.equal(r.items.weightTax, 8200 + 8200 + 8800);
+  assert.equal(r.items.jibaiseki, 18660 * 3);
+  assert.equal(r.items.shakenService, 40000 * 3);
+  assert.equal(r.items.price, 250000);
+  assert.equal(r.items.fuel, Math.round(8000 / 18 * 170 * 5));
+  assert.equal(r.total, Object.values(r.items).reduce((a, b) => a + b, 0));
+});
+
+test('保有総額：車検2年付き／買ったときに車検', () => {
+  const base = { firstYear: 2018, firstMonth: 6, years: 5 };
+  const w = C.ownershipCost(input(Object.assign({ nextShaken: 'with2y' }, base)), rates, day(2026, 12));
+  assert.deepEqual(w.inspections.map((i) => i.ym), [ym(2028, 12), ym(2030, 12)]);
+  const n = C.ownershipCost(input(Object.assign({ nextShaken: 'now' }, base)), rates, day(2026, 12));
+  assert.deepEqual(n.inspections.map((i) => i.ym), [ym(2026, 12), ym(2028, 12), ym(2030, 12)]);
+});
+
+test('保有総額：4月に買うとその年度の軽自動車税は前の持ち主', () => {
+  const r = C.ownershipCost(input({ firstYear: 2018, firstMonth: 6, years: 5 }), rates, day(2027, 4));
+  assert.deepEqual(r.keiByYear.map((k) => k.fiscalYear), [2028, 2029, 2030, 2031]);
+});
+
+test('保有総額：保有中に旧税率から重課に変わる', () => {
+  const r = C.ownershipCost(input({ firstYear: 2014, firstMonth: 6, years: 3 }), rates, day(2026, 12));
+  assert.deepEqual(r.keiByYear.map((k) => k.amount), [7200, 12900, 12900]);
+  const kei = r.surchargeEvents.find((e) => e.key === 'keiTax');
+  assert.equal(kei.duringOwnership, true);
+});
+
+test('保有総額：売値は差し引く', () => {
+  const a = C.ownershipCost(input({ firstYear: 2018, firstMonth: 6, years: 5, resale: 0 }), rates, day(2026, 12));
+  const b = C.ownershipCost(input({ firstYear: 2018, firstMonth: 6, years: 5, resale: 100000 }), rates, day(2026, 12));
+  assert.equal(a.total - b.total, 100000);
+});
