@@ -313,6 +313,11 @@
       ['自賠責保険料', rates.jibaiseki],
       ['ガソリン単価の初期値', rates.defaults.gasolinePrice],
     ];
+    if (rates.futsu) {
+      list.push(['普通車の自動車税（2台比較で使用）', rates.futsu.jidoshaTax]);
+      list.push(['普通車の重量税（2台比較で使用）', rates.futsu.weightTax]);
+      list.push(['普通車の自賠責保険料（2台比較で使用）', rates.futsu.jibaiseki]);
+    }
     var ul = document.getElementById('sources-list');
     ul.innerHTML = '';
     list.forEach(function (row) {

@@ -250,3 +250,47 @@ test('保有総額：売値は差し引く', () => {
   const b = C.ownershipCost(input({ firstYear: 2018, firstMonth: 6, years: 5, resale: 100000 }), rates, day(2026, 12));
   assert.equal(a.total - b.total, 100000);
 });
+
+// ---------- 普通車（中古車の比較） ----------
+
+test('自動車税：2019年10月で新旧税率、重課は標準税率×1.15（100円未満切り捨て）', () => {
+  assert.equal(C.futsuTax(1500, 'gasoline', ym(2019, 9), 2026, rates).amount, 34500);
+  assert.equal(C.futsuTax(1500, 'gasoline', ym(2019, 10), 2026, rates).amount, 30500);
+  // 東京都の重課税額表と一致する
+  const table = { 1000: 33900, 1500: 39600, 2000: 45400, 2500: 51700, 3000: 58600, 3500: 66700, 4000: 76400, 4500: 87900, 6000: 101200, 7000: 127600 };
+  Object.keys(table).forEach((cc) => {
+    assert.equal(C.futsuTax(Number(cc), 'gasoline', ym(2010, 4), 2026, rates).amount, table[cc], cc + 'cc');
+  });
+});
+
+test('自動車税の重課の時期：ガソリン13年・ディーゼル11年・ハイブリッドなし', () => {
+  // 令和8年度：ガソリンは2013年3月以前、ディーゼルは2015年3月以前
+  assert.equal(C.futsuTax(1500, 'gasoline', ym(2013, 3), 2026, rates).category, 'surcharge');
+  assert.equal(C.futsuTax(1500, 'gasoline', ym(2013, 4), 2026, rates).category, 'normal');
+  assert.equal(C.futsuTax(1500, 'diesel', ym(2015, 3), 2026, rates).category, 'surcharge');
+  assert.equal(C.futsuTax(1500, 'diesel', ym(2015, 4), 2026, rates).category, 'normal');
+  assert.equal(C.futsuTax(1500, 'hybrid', ym(2005, 1), 2026, rates).amount, 34500);
+});
+
+test('普通車の重量税：初度登録から12年10か月で13年経過（国交省の例：2012年6月→2025年4月）', () => {
+  assert.equal(C.futsuWeightCategory(ym(2012, 6), ym(2025, 3), rates), 'normal');
+  assert.equal(C.futsuWeightCategory(ym(2012, 6), ym(2025, 4), rates), 'over13');
+  assert.equal(C.futsuWeightCategory(ym(2012, 6), ym(2030, 4), rates), 'over18');
+});
+
+test('保有総額：普通車（1.5L・1.5t）2014年5月を2026年12月に買って5年', () => {
+  const r = C.ownershipCost(input({ carType: 'futsu', usage: '', displacement: 1500, weightTon: 1.5, fuel: 'gasoline',
+    firstYear: 2014, firstMonth: 5, years: 5 }), rates, day(2026, 12));
+  assert.equal(r.ok, true);
+  // 自動車税：2027年度は34,500、2028年度から重課39,600
+  assert.deepEqual(r.keiByYear.map((k) => k.amount), [34500, 39600, 39600, 39600, 39600]);
+  // 車検：2017年5月から2年ごと→2027年5月・2029年5月・2031年5月。13年経過は2027年3月から、18年経過は2032年3月から
+  assert.deepEqual(r.inspections.map((i) => i.ym), [ym(2027, 5), ym(2029, 5), ym(2031, 5)]);
+  assert.equal(r.items.weightTax, 34200 * 3);
+  assert.equal(r.items.jibaiseki, 18560 * 3);
+});
+
+test('保有総額：ハイブリッドの軽は軽自動車税が重課にならない', () => {
+  const r = C.ownershipCost(input({ fuel: 'hybrid', firstYear: 2012, firstMonth: 4, years: 2 }), rates, day(2026, 12));
+  assert.deepEqual(r.keiByYear.map((k) => k.amount), [7200, 7200]);
+});

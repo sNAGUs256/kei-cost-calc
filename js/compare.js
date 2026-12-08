@@ -11,6 +11,7 @@
   // URL のキー（短くする）
   var SHARED = { years: 'n', annualKm: 'km', gasPrice: 'gp' };
   var CAR = {
+    carType: 't', displacement: 'cc', weightTon: 'wt', fuel: 'fu',
     usage: 'u', firstYear: 'y', firstMonth: 'm', price: 'pr', nextShaken: 'sh',
     fuelEconomy: 'fe', shakenService: 'sv', repairPerYear: 'rp', resale: 'rs',
   };
@@ -85,7 +86,7 @@
       b: { usage: 'passenger', firstYear: 2019, firstMonth: 4, price: 70 },
     };
     CARS.forEach(function (c) {
-      var base = { nextShaken: 'auto', fuelEconomy: d.fuelEconomy.value, shakenService: d.shakenService.value, repairPerYear: 0, resale: 0 };
+      var base = { carType: 'kei', displacement: 1500, weightTon: 1.5, fuel: 'gasoline', nextShaken: 'auto', fuelEconomy: d.fuelEconomy.value, shakenService: d.shakenService.value, repairPerYear: 0, resale: 0 };
       Object.assign(base, cars[c]);
       Object.keys(base).forEach(function (k) { v[c + '_' + k] = base[k]; });
     });
@@ -146,6 +147,8 @@
       years: v.years, annualKm: v.annualKm, gasPrice: v.gasPrice,
     };
     Object.keys(CAR).forEach(function (k) { input[k] = v[c + '_' + k]; });
+    input.weightTon = Number(input.weightTon);
+    input.displacement = Number(input.displacement);
     input.price = Number(input.price || 0) * 10000;
     input.resale = Number(input.resale || 0) * 10000;
     return input;
@@ -176,12 +179,12 @@
 
   function carNotes(label, r) {
     var lines = [];
-    lines.push('買うとき：初度検査から' + r.ageAtStart.years + '年' + r.ageAtStart.months + 'か月、手放すとき：'
+    lines.push('買うとき：' + (r.carType === 'futsu' ? '初度登録' : '初度検査') + 'から' + r.ageAtStart.years + '年' + r.ageAtStart.months + 'か月、手放すとき：'
       + r.ageAtEnd.years + '年' + r.ageAtEnd.months + 'か月');
     lines.push('車検（' + r.inspections.length + '回）：' + inspectionText(r));
     var during = r.surchargeEvents.filter(function (e) { return e.duringOwnership; });
     var already = r.surchargeEvents.filter(function (e) { return e.already; });
-    var NAMES = { keiTax: '軽自動車税の重課', weight13: '重量税の13年経過', weight18: '重量税の18年経過' };
+    var NAMES = { keiTax: r.carType === 'futsu' ? '自動車税の重課' : '軽自動車税の重課', weight13: '重量税の13年経過', weight18: '重量税の18年経過' };
     if (already.length) {
       lines.push('買うときにすでに：' + already.map(function (e) { return NAMES[e.key]; }).join('、'));
     }
@@ -192,6 +195,10 @@
     }
     if (!already.length && !during.length) {
       lines.push('乗っている間に重課は始まりません');
+    }
+    if (r.carType === 'futsu' && r.keiByYear.length) {
+      lines.unshift('自動車税：' + r.keiByYear.map(function (k) { return yen(k.amount) + '円'; })
+        .filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join(' → '));
     }
     var div = document.createElement('div');
     var h = document.createElement('p');
@@ -208,7 +215,43 @@
     return div;
   }
 
+  // 車の種類で入力欄を出し分ける
+  function updateVisibility() {
+    CARS.forEach(function (c) {
+      var card = form.querySelector('[data-car="' + c + '"]');
+      var type = (form.elements[c + '_carType'] || {}).value || 'kei';
+      card.querySelectorAll('[data-only]').forEach(function (el) {
+        var show = el.getAttribute('data-only') === type;
+        el.hidden = !show;
+        if (el.tagName === 'OPTION') el.disabled = !show;
+      });
+      var fuel = form.elements[c + '_fuel'];
+      if (type === 'kei' && fuel && fuel.value === 'diesel') fuel.value = 'gasoline';
+    });
+  }
+
+  function fillFutsuSelects() {
+    CARS.forEach(function (c) {
+      var cc = form.elements[c + '_displacement'];
+      if (cc.options.length) return;
+      rates.futsu.jidoshaTax.bands.forEach(function (b) {
+        var o = document.createElement('option');
+        o.value = b.maxCc;
+        o.textContent = b.label;
+        cc.appendChild(o);
+      });
+      var wt = form.elements[c + '_weightTon'];
+      rates.futsu.weightTax.bands.forEach(function (b) {
+        var o = document.createElement('option');
+        o.value = b.maxTon;
+        o.textContent = b.label;
+        wt.appendChild(o);
+      });
+    });
+  }
+
   function render() {
+    updateVisibility();
     var v = readForm();
     writeUrl(v);
     var now = new Date();
@@ -282,8 +325,11 @@
       });
       tbody.appendChild(tr);
     }
+    var types = [ra.carType, rb.carType];
+    var taxLabel = types.indexOf('kei') < 0 ? '自動車税' : (types.indexOf('futsu') < 0 ? '軽自動車税' : '自動車税・軽自動車税');
     ROWS.forEach(function (row) {
       var a = ra.items[row[0]], b = rb.items[row[0]];
+      if (row[0] === 'keiTax') row = [row[0], taxLabel];
       if (a === 0 && b === 0 && (row[0] === 'repair' || row[0] === 'resale')) return;
       addRow(row[1], yen(a) + '円', yen(b) + '円');
     });
@@ -305,6 +351,7 @@
     tracked = true;
     window.siteTrack('compare_calculate', {
       years: ra.years,
+      types: ra.carType + '-' + rb.carType,
       age_a: ra.ageAtStart.years,
       age_b: rb.ageAtStart.years,
       opened_from: interacted ? 'input' : 'url',
@@ -315,6 +362,7 @@
 
   function init(data) {
     rates = data;
+    fillFutsuSelects();
     var fromUrl = readUrl();
     openedWithInput = Object.keys(fromUrl).length > 0;
     var values = Object.assign(defaults(), fromUrl);

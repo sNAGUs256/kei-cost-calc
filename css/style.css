@@ -491,3 +491,5 @@ input:focus {
 .compare-notes ul { margin: 0; padding-left: 1.2em; }
 .car-card .row select:first-child { flex: 3; }
 .car-card .row select:last-child { flex: 2; }
+
+[hidden] { display: none !important; }

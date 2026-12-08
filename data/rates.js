@@ -50,6 +50,64 @@ window.KEI_RATES = {
     "months37": 25330
   },
 
+  "futsu": {
+    "description": "普通自動車・小型自動車（自家用乗用）の税額・保険料（円）",
+    "jidoshaTax": {
+      "description": "自動車税（種別割）自家用乗用・年額。総排気量ごと。2019年10月1日以後に初回新規登録した車は new、それ以前は old。",
+      "source": "https://www.tax.metro.tokyo.lg.jp/kazei/automobiles/shubetsu",
+      "sourceNote": "東京都主税局「自動車税種別割」税率表（自家用・乗用車）。重課の額は同局『自家用 自動車税グリーン化税制月割税額表（重課）』で確認。税率は地方税法の標準税率で全国共通。",
+      "effectiveFrom": "2019-10-01",
+      "newRateFrom": { "y": 2019, "m": 10 },
+      "bands": [
+        { "maxCc": 1000, "label": "1L以下", "new": 25000, "old": 29500 },
+        { "maxCc": 1500, "label": "1.5L以下", "new": 30500, "old": 34500 },
+        { "maxCc": 2000, "label": "2L以下", "new": 36000, "old": 39500 },
+        { "maxCc": 2500, "label": "2.5L以下", "new": 43500, "old": 45000 },
+        { "maxCc": 3000, "label": "3L以下", "new": 50000, "old": 51000 },
+        { "maxCc": 3500, "label": "3.5L以下", "new": 57000, "old": 58000 },
+        { "maxCc": 4000, "label": "4L以下", "new": 65500, "old": 66500 },
+        { "maxCc": 4500, "label": "4.5L以下", "new": 75500, "old": 76500 },
+        { "maxCc": 6000, "label": "6L以下", "new": 87000, "old": 88000 },
+        { "maxCc": 99999, "label": "6L超", "new": 110000, "old": 111000 }
+      ],
+      "surchargeRule": {
+        "rate": 1.15,
+        "roundTo": 100,
+        "gasolineYears": 13,
+        "dieselYears": 11,
+        "note": "4月1日現在、初回新規登録から13年（ディーゼルは11年）を超える車は概ね15%重課（標準税率×1.15、100円未満切り捨て。東京都の重課税額表の値と一致）。電気・天然ガス・メタノール・ガソリンハイブリッドは対象外。"
+      }
+    },
+    "weightTax": {
+      "description": "自動車重量税・乗用車・2年自家用（円/回）。車両重量0.5トンごと。",
+      "source": "https://www.mlit.go.jp/jidosha/content/001884517.pdf",
+      "sourceNote": "国土交通省「2026年5月1日からの自動車重量税の税額表」1.乗用車 2年自家用",
+      "effectiveFrom": "2026-05-01",
+      "bands": [
+        { "maxTon": 0.5, "label": "0.5t以下", "eco": 5000, "normal": 8200, "over13": 11400, "over18": 12600 },
+        { "maxTon": 1.0, "label": "1t以下", "eco": 10000, "normal": 16400, "over13": 22800, "over18": 25200 },
+        { "maxTon": 1.5, "label": "1.5t以下", "eco": 15000, "normal": 24600, "over13": 34200, "over18": 37800 },
+        { "maxTon": 2.0, "label": "2t以下", "eco": 20000, "normal": 32800, "over13": 45600, "over18": 50400 },
+        { "maxTon": 2.5, "label": "2.5t以下", "eco": 25000, "normal": 41000, "over13": 57000, "over18": 63000 },
+        { "maxTon": 3.0, "label": "3t以下", "eco": 30000, "normal": 49200, "over13": 68400, "over18": 75600 }
+      ],
+      "elapsedRule": {
+        "monthsBefore": 2,
+        "note": "登録自動車は初度登録年月から12年10か月（17年10か月）以後に受ける検査から13年（18年）経過の税率。例：2012年6月初度登録→2025年4月1日から（国交省資料）。"
+      }
+    },
+    "jibaiseki": {
+      "description": "自賠責保険・自家用乗用自動車・離島以外の地域（沖縄県を除く）（円）",
+      "source": "https://www.giroj.or.jp/ratemaking/cali/pdf/202604_table.pdf",
+      "sourceNote": "損害保険料率算出機構「自動車損害賠償責任保険基準料率」2026年4月30日届出。2026年11月1日以降に保険期間が始まる契約に適用。",
+      "effectiveFrom": "2026-11-01",
+      "months24": 18560,
+      "months25": 19070,
+      "months36": 24690,
+      "months37": 25180
+    }
+  },
+
   "defaults": {
     "description": "入力欄の初期値（目安）。ユーザーが変更できる。",
     "gasolinePrice": {

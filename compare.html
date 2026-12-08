@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>中古の軽、どっちが得？2台の総額比較シミュレーター｜車両価格＋税金・車検・ガソリン代</title>
-  <meta name="description" content="中古の軽自動車2台を、車両価格と乗っている間の維持費の合計で比べられる無料ツール。13年・18年の重課、車検の回数、軽バン・軽トラの税金も自動で計算します。安い10年落ちと高めの5年落ち、どっちが得かがわかります。">
+  <title>中古車どっちが得？2台の総額比較シミュレーター｜軽・普通車対応、税金・車検・ガソリン代込み</title>
+  <meta name="description" content="中古車2台を、車両価格と乗っている間の維持費の合計で比べられる無料ツール。軽自動車と普通車（排気量・車両重量別）に対応し、13年・18年の重課や車検の回数も自動で計算。安い10年落ちと高めの5年落ち、軽とコンパクトカー、どっちが得かがわかります。">
   <link rel="canonical" href="https://snagus256.github.io/kei-cost-calc/compare.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="軽自動車 維持費シミュレーター">
-  <meta property="og:title" content="中古の軽、どっちが得？2台の総額比較シミュレーター">
+  <meta property="og:title" content="中古車どっちが得？2台の総額比較シミュレーター（軽・普通車対応）">
   <meta property="og:description" content="車両価格と、乗っている間の税金・車検・ガソリン代の合計で、中古の軽2台を比べられます。">
   <meta property="og:url" content="https://snagus256.github.io/kei-cost-calc/compare.html">
   <meta property="og:locale" content="ja_JP">
@@ -25,7 +25,7 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "中古の軽 2台の総額比較シミュレーター",
+      "name": "中古車 2台の総額比較シミュレーター（軽・普通車）",
       "url": "https://snagus256.github.io/kei-cost-calc/compare.html",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "All",
@@ -36,12 +36,12 @@
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "軽自動車 維持費シミュレーター", "item": "https://snagus256.github.io/kei-cost-calc/" },
-        { "@type": "ListItem", "position": 2, "name": "中古の軽 2台の総額比較", "item": "https://snagus256.github.io/kei-cost-calc/compare.html" }
+        { "@type": "ListItem", "position": 2, "name": "中古車 2台の総額比較", "item": "https://snagus256.github.io/kei-cost-calc/compare.html" }
       ]
     }
   ]
   </script>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
   <script src="js/config.js"></script>
   <script src="js/site.js"></script>
 </head>
@@ -52,8 +52,8 @@
 
   <main>
     <section class="hero">
-      <h1>中古の軽、どっちが得？<br>2台の総額を比べる</h1>
-      <p>車両価格に、乗っている間の税金・車検・ガソリン代を足して比べます。13年・18年の重課や車検の回数も、年式から自動で計算します。</p>
+      <h1>中古車どっちが得？<br>2台の総額を比べる</h1>
+      <p>車両価格に、乗っている間の税金・車検・ガソリン代を足して比べます。軽自動車と普通車のどちらにも対応。13年・18年の重課や車検の回数も、年式から自動で計算します。</p>
     </section>
 
     <form id="compare-form" novalidate>
@@ -83,14 +83,39 @@
 
     <template id="car-fields">
       <fieldset class="field">
+        <legend>車の種類</legend>
+        <div class="segmented">
+          <label><input type="radio" data-name="carType" value="kei"><span>軽自動車</span></label>
+          <label><input type="radio" data-name="carType" value="futsu"><span>普通車<small>小型車含む</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset class="field" data-only="kei">
         <legend>用途区分</legend>
         <div class="segmented">
           <label><input type="radio" data-name="usage" value="passenger"><span>乗用</span></label>
           <label><input type="radio" data-name="usage" value="cargo"><span>貨物<small>軽バン等</small></span></label>
         </div>
       </fieldset>
+      <div class="row" data-only="futsu">
+        <div class="field">
+          <label data-for="displacement">排気量</label>
+          <select data-name="displacement"></select>
+        </div>
+        <div class="field">
+          <label data-for="weightTon">車両重量</label>
+          <select data-name="weightTon"></select>
+        </div>
+      </div>
       <div class="field">
-        <label data-for="firstYear">初度検査年月</label>
+        <label data-for="fuel">燃料</label>
+        <select data-name="fuel">
+          <option value="gasoline">ガソリン</option>
+          <option value="hybrid">ハイブリッド</option>
+          <option value="diesel" data-only="futsu">ディーゼル</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-for="firstYear">初度検査（登録）年月</label>
         <div class="row">
           <select data-name="firstYear" aria-label="初度検査の年"><option value="">年</option></select>
           <select data-name="firstMonth" aria-label="初度検査の月"><option value="">月</option></select>
@@ -132,7 +157,7 @@
 
     <section id="result" class="card result" aria-live="polite">
       <div id="result-empty" class="result-empty">
-        <p>2台の初度検査年月を選ぶと、ここに比較が出ます。</p>
+        <p>2台の初度検査（登録）年月を選ぶと、ここに比較が出ます。</p>
       </div>
       <div id="result-body" hidden>
         <h2 class="card-title" id="result-title">5年乗ったときの総額</h2>
@@ -164,7 +189,8 @@
         <li><strong>売値</strong>：手放すときに値段がつきそうなら入れてください。総額から差し引きます。</li>
       </ul>
       <h2>計算していること</h2>
-      <p>乗っている間に来る4月1日ごとに軽自動車税を1年分、2年ごとの車検ごとに重量税・自賠責・整備費を足しています。13年・18年の重課は、車検や年度の時期に合わせて自動で切り替わります。軽自動車税は4月1日の持ち主が1年分を払うので、4月に買った場合、その年度分は前の持ち主の負担として計算します。</p>
+      <p>乗っている間に来る4月1日ごとに軽自動車税（普通車は自動車税）を1年分、2年ごとの車検ごとに重量税・自賠責・整備費を足しています。13年・18年の重課は、車検や年度の時期に合わせて自動で切り替わります。軽自動車税も普通車の自動車税も、名義変更（中古車の売り買い）では4月1日の持ち主が1年分を払うので、4月に買った場合、その年度分は前の持ち主の負担として計算します。</p>
+      <p>普通車は、自動車税を排気量で、重量税を車両重量（車検証の「車両重量」）で計算します。自動車税の重課はガソリン車が13年、ディーゼル車が11年を超えてからで、ハイブリッド車は対象外です。重量税の13年・18年経過は、普通車は初度登録年月から12年10か月・17年10か月で切り替わります。</p>
       <p>買う時期や初度検査の月で税金がどう変わるかは、<a href="chuko-kei-zeikin.html">中古の軽を買うときの税金の裏技</a>にまとめています。</p>
       <p>税金と車検の仕組みは<a href="juka-13-18.html">13年・18年の重課の早見表</a>と<a href="kei-van-vs-passenger.html">軽バンと乗用の違い</a>に、1台の年間の維持費は<a href="./">維持費シミュレーター</a>で計算できます。</p>
     </article>
@@ -177,7 +203,7 @@
   <footer class="site-footer">
     <nav>
       <a href="./">シミュレーター</a>
-      <a href="compare.html">中古の軽 2台比較</a>
+      <a href="compare.html">中古車 2台比較</a>
       <a href="chuko-kei-zeikin.html">中古の軽の税金の裏技</a>
       <a href="every-da64v.html">エブリイ20年の維持費</a>
       <a href="kei-van-vs-passenger.html">軽バンと乗用の違い</a>
@@ -189,7 +215,7 @@
     <p>&copy; <span id="footer-year">2026</span> <span data-site-name>軽自動車 維持費シミュレーター</span></p>
   </footer>
 
-  <script src="js/calc.js?v=2"></script>
-  <script src="js/compare.js?v=3"></script>
+  <script src="js/calc.js?v=3"></script>
+  <script src="js/compare.js?v=5"></script>
 </body>
 </html>
