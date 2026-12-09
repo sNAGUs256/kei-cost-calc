@@ -601,3 +601,4 @@ input:focus {
 }
 .article-page .affiliate-inline p { margin: 0 0 6px; font-size: 14px; }
 .affiliate-inline a { font-weight: 700; }
+.product-cards .pr-label { margin-bottom: -4px; }
