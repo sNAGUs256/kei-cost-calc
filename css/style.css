@@ -467,6 +467,22 @@ input:focus {
 .toc .toc-sub { list-style: none; margin-left: 0.4em; font-size: 14px; }
 .toc .toc-sub::before { content: "└ "; color: var(--muted); }
 .article h2[id], .article h3[id] { scroll-margin-top: 12px; }
+.related {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 14px;
+}
+.related-title { font-weight: 700; margin: 0 0 6px !important; }
+.related ul { list-style: none; padding: 0; margin: 0; }
+.related li {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  margin: 0 0 8px;
+}
+.related li a { display: block; padding: 10px 14px 0; font-weight: 700; }
+.related li span { display: block; padding: 2px 14px 10px; font-size: 13px; color: var(--muted); }
+.related-tool { font-size: 14px; margin: 8px 0 0 !important; }
 .example .sub th,
 .example .sub td { background: var(--bg); font-weight: 700; }
 .cta { text-align: center; margin: 18px 0 !important; }
