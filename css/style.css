@@ -454,6 +454,19 @@ input:focus {
 }
 .summary-title { font-weight: 700; margin: 0 0 4px !important; color: var(--green-dark); }
 .summary-box ul { margin: 0; }
+.toc {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px 16px 8px;
+  margin: 12px 0 8px;
+}
+.toc-title { font-weight: 700; margin: 0 0 4px !important; }
+.toc ol { margin: 0; padding-left: 1.4em; }
+.toc li { margin: 2px 0; }
+.toc .toc-sub { list-style: none; margin-left: 0.4em; font-size: 14px; }
+.toc .toc-sub::before { content: "└ "; color: var(--muted); }
+.article h2[id], .article h3[id] { scroll-margin-top: 12px; }
 .example .sub th,
 .example .sub td { background: var(--bg); font-weight: 700; }
 .cta { text-align: center; margin: 18px 0 !important; }
