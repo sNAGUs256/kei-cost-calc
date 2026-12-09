@@ -467,6 +467,7 @@ input:focus {
 .toc .toc-sub { list-style: none; margin-left: 0.4em; font-size: 14px; }
 .toc .toc-sub::before { content: "└ "; color: var(--muted); }
 .article h2[id], .article h3[id] { scroll-margin-top: 12px; }
+.pr-note { font-size: 12px; color: var(--muted); margin: 4px 0 0 !important; }
 .related {
   border-top: 1px solid var(--line);
   margin-top: 24px;
