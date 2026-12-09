@@ -590,3 +590,14 @@ input:focus {
 .work-steps figure:only-child { grid-column: 1 / -1; max-width: 420px; justify-self: center; }
 .work-steps figure:only-child img { aspect-ratio: auto; }
 .work-steps figure:only-child figcaption::before { display: none; }
+
+/* 記事の中のテキスト広告 */
+.affiliate-inline {
+  margin: 16px 0 24px;
+  padding: 12px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.article-page .affiliate-inline p { margin: 0 0 6px; font-size: 14px; }
+.affiliate-inline a { font-weight: 700; }
