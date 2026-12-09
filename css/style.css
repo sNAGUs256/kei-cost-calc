@@ -602,3 +602,8 @@ input:focus {
 .article-page .affiliate-inline p { margin: 0 0 6px; font-size: 14px; }
 .affiliate-inline a { font-weight: 700; }
 .product-cards .pr-label { margin-bottom: -4px; }
+
+/* 楽天（A8の楽天ツールのコードをそのまま入れる枠） */
+.rakuten-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.article-page .rakuten-box .rakuten-label { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+.rakuten-box table { max-width: 100%; background: #fff; }
