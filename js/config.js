@@ -33,5 +33,11 @@ window.SITE_CONFIG = {
 <a href="https://px.a8.net/svt/ejp?a8mat=4BIML7+7O95GY+2PS+15OZHU" rel="nofollow">無料の自動車保険一括見積もりサービス</a>
 
 <img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BIML7+7O95GY+2PS+15OZHU" alt="">`,
+
+    // 中古車を買う人向けの枠：ガリバー中古車在庫問い合わせ テキストリンク（素材ID 011）
+    buy: `
+<p class="aff-lead">希望の条件を伝えると、代わりに中古車を探してもらえるサービスもあります。</p>
+<A href="https://px.a8.net/svt/ejp?a8mat=4BILSP+DML78Y+9QU+NVP2Q" rel="nofollow">ガリバーの中古車探しのエージェント</A>
+<img border="0" width="1" height="1" src="https://www19.a8.net/0.gif?a8mat=4BILSP+DML78Y+9QU+NVP2Q" alt="">`,
   },
 };
